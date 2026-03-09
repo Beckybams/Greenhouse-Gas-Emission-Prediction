@@ -1,0 +1,72 @@
+# Greenhouse Gas Emission Prediction using Synthetic Data
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_squared_error, r2_score
+import matplotlib.pyplot as plt
+
+# 1. Generate Synthetic Dataset
+np.random.seed(42)
+n_samples = 1000
+
+data = pd.DataFrame({
+    "Industrial_Activity": np.random.uniform(50, 200, n_samples),
+    "Transportation_Usage": np.random.uniform(30, 150, n_samples),
+    "Energy_Consumption": np.random.uniform(100, 500, n_samples),
+    "Population_Density": np.random.uniform(100, 1000, n_samples),
+    "Renewable_Energy_Ratio": np.random.uniform(0.1, 0.8, n_samples)
+})
+
+# Target variable (Greenhouse Gas Emissions)
+data["GHG_Emissions"] = (
+    0.4 * data["Industrial_Activity"] +
+    0.3 * data["Transportation_Usage"] +
+    0.2 * data["Energy_Consumption"] +
+    0.1 * data["Population_Density"] -
+    50 * data["Renewable_Energy_Ratio"] +
+    np.random.normal(0, 10, n_samples)
+)
+
+# 2. Features and Target
+X = data.drop("GHG_Emissions", axis=1)
+y = data["GHG_Emissions"]
+
+# 3. Train/Test Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 4. Train Machine Learning Model
+model = RandomForestRegressor(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+
+# 5. Predictions
+y_pred = model.predict(X_test)
+
+# 6. Model Evaluation
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+
+print("Model Performance")
+print("Mean Squared Error:", mse)
+print("R2 Score:", r2)
+
+# 7. Feature Importance
+importance = pd.Series(model.feature_importances_, index=X.columns)
+
+print("\nFeature Importance:")
+print(importance.sort_values(ascending=False))
+
+# 8. Visualization
+plt.scatter(y_test, y_pred)
+plt.xlabel("Actual Emissions")
+plt.ylabel("Predicted Emissions")
+plt.title("Actual vs Predicted Greenhouse Gas Emissions")
+plt.show()
+
+# 9. Save Dataset to Excel
+data.to_excel("greenhouse_gas_synthetic_dataset.xlsx", index=False)
+
+print("\nSynthetic dataset exported to Excel successfully.")
